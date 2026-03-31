@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNOUT — O Custo do Silêncio Corporativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050508;
+  --surface: #0c0c12;
+  --surface2: #13131e;
+  --border: rgba(255,255,255,0.05);
+  --border2: rgba(255,255,255,0.09);
+  --text: #f0f0f5;
+  --muted: #5a5a78;
+  --muted2: #8a8aaa;
+  --red: #e83838;
+  --red-glow: rgba(232,56,56,0.15);
+  --amber: #f5a623;
+  --amber-glow: rgba(245,166,35,0.12);
+  --green: #00e5a0;
+  --green-glow: rgba(0,229,160,0.12);
+  --blue: #4f80ff;
+  --white10: rgba(255,255,255,0.1);
+  --white5: rgba(255,255,255,0.05);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(232,56,56,0.5);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all 0.15s ease;
+  mix-blend-mode: difference;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(1.25rem, 5vw, 3.5rem);
+  background: rgba(5,5,8,0.85);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-wordmark {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.15em;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nav-wordmark .dot {
+  width: 6px; height: 6px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.2} }
+
+.nav-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 3px;
+}
+.nav-tab {
+  padding: 0.4rem 1.1rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s;
+  border: none;
+  background: none;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); background: var(--white5); }
+.nav-tab.active { background: var(--red); color: #fff; }
+.nav-tab.cta-tab { background: var(--green); color: #022b1f; font-weight: 600; }
+.nav-tab.cta-tab:hover { background: #00ffc0; }
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 22px; height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 60px; left: 0; right: 0;
+  background: rgba(5,5,8,0.97);
+  backdrop-filter: blur(24px);
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  flex-direction: column;
+  gap: 4px;
+  z-index: 999;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav button {
+  padding: 0.9rem 1rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+.mobile-nav button:hover, .mobile-nav button.active { color: var(--red); background: var(--red-glow); }
+.mobile-nav .mob-cta { color: var(--green) !important; background: var(--green-glow) !important; }
+
+/* ─── PAGES ─── */
+.page { display: none; min-height: 100vh; padding-top: 60px; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════
+   PAGE 1 — HOME
+═══════════════════════════════════════ */
+
+/* HERO */
+.hero {
+  min-height: 95vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(3rem,8vw,6rem) clamp(1.25rem,6vw,4.5rem);
+  overflow: hidden;
+}
+
+.hero-noise {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.hero-glow {
+  position: absolute;
+  top: -20%; right: -10%;
+  width: 60vw; height: 60vw;
+  background: radial-gradient(circle, rgba(232,56,56,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-glow2 {
+  position: absolute;
+  bottom: -10%; left: -5%;
+  width: 40vw; height: 40vw;
+  background: radial-gradient(circle, rgba(79,128,255,0.05) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-counter {
+  position: absolute;
+  top: clamp(5rem,10vw,8rem);
+  right: clamp(1.25rem,6vw,4.5rem);
+  text-align: right;
+}
+
+.hero-counter-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.hero-counter-num {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  color: var(--red);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.hero-counter-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.hero-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.hero-tag::before {
+  content: '';
+  display: inline-block;
+  width: 30px; height: 1px;
+  background: var(--red);
+}
+
+.hero h1 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(4rem, 13vw, 13rem);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  margin-bottom: 0.5rem;
+}
+
+.hero h1 .outline {
+  -webkit-text-stroke: 1.5px rgba(240,240,245,0.25);
+  color: transparent;
+}
+
+.hero-divider {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 2.5rem 0;
+}
+
+.hero-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border2);
+}
+
+.hero-divider-text {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-bottom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2rem;
+}
+
+.hero-desc {
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  color: var(--muted2);
+  line-height: 1.75;
+  max-width: 540px;
+  font-weight: 400;
+}
+
+.hero-stats-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  text-align: right;
+}
+
+.hero-stat-mini strong {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  color: var(--text);
+  line-height: 1;
+  display: block;
+}
+
+.hero-stat-mini small {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.scroll-hint span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.scroll-arrow {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--muted), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0%,100%{opacity:0.3;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.1)} }
+
+/* ─── HORIZONTAL MARQUEE ─── */
+.marquee-strip {
+  border-top: 1px solid var(--border2);
+  border-bottom: 1px solid var(--border2);
+  overflow: hidden;
+  padding: 0.85rem 0;
+  background: var(--surface);
+}
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: marquee 25s linear infinite;
+}
+.marquee-track span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 3rem;
+}
+.marquee-track span b { color: var(--red); font-weight: 500; }
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ─── SECTION BASE ─── */
+.section {
+  padding: clamp(5rem,10vw,9rem) clamp(1.25rem,6vw,4.5rem);
+  border-top: 1px solid var(--border);
+}
+
+.section-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.section-eyebrow::after {
+  content: '';
+  flex: 1;
+  max-width: 40px;
+  height: 1px;
+  background: var(--red);
+}
+
+.section-h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 7vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.5rem;
+}
+
+.section-lead {
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  color: var(--muted2);
+  max-width: 600px;
+  line-height: 1.75;
+  font-weight: 400;
+}
+
+/* ─── BURNOUT DEFINITION ─── */
+.def-section { background: var(--surface); }
+
+.def-main-card {
+  margin-top: 3rem;
+  padding: clamp(2rem,5vw,4rem);
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  border-left: 3px solid var(--red);
+  position: relative;
+  overflow: hidden;
+  max-width: 880px;
+}
+
+.def-main-card::before {
+  content: '❝';
+  position: absolute;
+  top: -2rem; right: 2rem;
+  font-size: 12rem;
+  color: rgba(232,56,56,0.04);
+  font-family: Georgia, serif;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.def-main-card p {
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  line-height: 1.8;
+  color: var(--text);
+  font-weight: 400;
+  position: relative;
+}
+
+.def-main-card p b { color: var(--red); font-weight: 700; }
+
+.def-meta {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.def-meta span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.def-meta-dot { width:3px; height:3px; background:var(--muted); border-radius:50%; }
+
+/* Phases */
+.phases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px;
+  margin-top: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.phase-item {
+  background: var(--bg);
+  padding: 2rem;
+  position: relative;
+  transition: background 0.3s;
+}
+.phase-item:hover { background: var(--surface2); }
+
+.phase-num {
+  font-family: 'Anton', sans-serif;
+  font-size: 4rem;
+  color: rgba(232,56,56,0.1);
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+
+.phase-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 0.75rem;
+}
+
+.phase-desc {
+  font-size: 0.88rem;
+  color: var(--muted2);
+  line-height: 1.65;
+}
+
+.phase-severity {
+  display: flex;
+  gap: 3px;
+  margin-top: 1rem;
+}
+.phase-severity-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--border2);
+}
+.phase-severity-dot.fill { background: var(--red); }
+
+/* ─── DATA SECTION ─── */
+.data-section { background: var(--bg); }
+
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.25rem;
+  margin-top: 3.5rem;
+}
+
+/* Chart Cards */
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 1.75rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.chart-card:hover { border-color: rgba(232,56,56,0.25); }
+
+.chart-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.chart-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.75rem;
+  color: var(--text);
+}
+
+/* Bar chart */
+.bar-list { display: flex; flex-direction: column; gap: 1rem; }
+.bar-item { display: flex; flex-direction: column; gap: 0.4rem; }
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bar-label { font-size: 0.8rem; color: var(--muted2); }
+.bar-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--text);
+  font-weight: 500;
+}
+.bar-track {
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  width: 0;
+  transition: width 1.4s cubic-bezier(0.16,1,0.3,1);
+}
+.bar-fill.r { background: linear-gradient(90deg, var(--red), #ff6e6e); }
+.bar-fill.a { background: linear-gradient(90deg, var(--amber), #ffc56a); }
+.bar-fill.g { background: linear-gradient(90deg, var(--green), #80ffcc); }
+
+/* Donut */
+.donut-container {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.donut-legend { display: flex; flex-direction: column; gap: 0.75rem; }
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted2);
+}
+.legend-swatch {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Spark line chart */
+.spark-wrap { position: relative; height: 180px; margin-top: 0.5rem; }
+
+/* KPI cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 1.25rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.25s;
+}
+.kpi-card:hover { background: var(--surface2); }
+
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+}
+.kpi-card.r::after { background: linear-gradient(90deg, var(--red), transparent); }
+.kpi-card.a::after { background: linear-gradient(90deg, var(--amber), transparent); }
+.kpi-card.g::after { background: linear-gradient(90deg, var(--green), transparent); }
+.kpi-card.b::after { background: linear-gradient(90deg, var(--blue), transparent); }
+
+.kpi-num {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+.kpi-card.r .kpi-num { color: var(--red); }
+.kpi-card.a .kpi-num { color: var(--amber); }
+.kpi-card.g .kpi-num { color: var(--green); }
+.kpi-card.b .kpi-num { color: var(--blue); }
+
+.kpi-desc { font-size: 0.88rem; color: var(--muted2); line-height: 1.55; }
+.kpi-source {
+  margin-top: 0.75rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ─── COST SECTION ─── */
+.cost-section { background: var(--surface); }
+
+.cost-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+}
+@media(max-width:700px){ .cost-grid { grid-template-columns: 1fr; } }
+
+.cost-panel {
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cost-header {
+  padding: 1.75rem 2rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cost-panel.company .cost-header { background: rgba(232,56,56,0.06); border-bottom: 1px solid rgba(232,56,56,0.15); }
+.cost-panel.worker .cost-header { background: rgba(245,166,35,0.05); border-bottom: 1px solid rgba(245,166,35,0.12); }
+
+.cost-panel-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.03em;
+}
+.cost-panel.company .cost-panel-title { color: var(--red); }
+.cost-panel.worker .cost-panel-title { color: var(--amber); }
+
+.cost-panel-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+.cost-icon { font-size: 2rem; }
+
+.cost-body { background: var(--bg); }
+
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 2rem;
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+  transition: background 0.2s;
+}
+.cost-row:last-child { border-bottom: none; }
+.cost-row:hover { background: var(--surface); }
+
+.cost-row-label { font-size: 0.85rem; color: var(--muted2); }
+.cost-row-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: right;
+}
+.cost-panel.company .cost-row-val { color: var(--red); }
+.cost-panel.worker .cost-row-val { color: var(--amber); }
+
+/* WHO blockquote */
+.who-block {
+  margin-top: 3.5rem;
+  padding: clamp(2rem,5vw,4rem);
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+@media(max-width:600px){ .who-block { grid-template-columns: 1fr; } }
+
+.who-badge {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: var(--red);
+  text-transform: uppercase;
+  border-left: 1px solid rgba(232,56,56,0.3);
+  padding-left: 1rem;
+}
+@media(max-width:600px){ .who-badge { writing-mode: initial; transform: none; border-left: none; border-top: 1px solid rgba(232,56,56,0.3); padding-left: 0; padding-top: 0.75rem; } }
+
+.who-text {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  line-height: 1.75;
+  color: var(--text);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.who-cite {
+  margin-top: 1.5rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* CTA Banner */
+.cta-banner {
+  margin-top: 4rem;
+  padding: clamp(2.5rem,5vw,4rem);
+  background: linear-gradient(135deg, rgba(0,229,160,0.06) 0%, rgba(0,229,160,0.02) 100%);
+  border: 1px solid rgba(0,229,160,0.15);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.cta-banner-text h3 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  letter-spacing: 0.03em;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+
+.cta-banner-text p { font-size: 0.92rem; color: var(--muted2); max-width: 460px; }
+
+.btn-primary {
+  padding: 0.9rem 2rem;
+  background: var(--green);
+  color: #022b1f;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+  white-space: nowrap;
+}
+.btn-primary:hover {
+  background: #00ffc0;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,229,160,0.25);
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem clamp(1.25rem,6vw,4.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+footer .f-logo {
+  font-family: 'Anton', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+}
+footer p {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+/* ═══════════════════════════════════════
+   PAGE 2 — EXPERT
+═══════════════════════════════════════ */
+
+.expert-hero {
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(4rem,10vw,8rem) clamp(1.25rem,6vw,4.5rem);
+  position: relative;
+  overflow: hidden;
+}
+
+.expert-glow {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 60vw; height: 60vw;
+  background: radial-gradient(circle, rgba(245,166,35,0.06) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.expert-hero h1 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.5rem;
+}
+
+.expert-hero h1 em {
+  font-style: normal;
+  -webkit-text-stroke: 1.5px rgba(245,166,35,0.4);
+  color: transparent;
+}
+
+.expert-hero-desc {
+  font-size: clamp(1rem, 1.5vw, 1.1rem);
+  color: var(--muted2);
+  max-width: 560px;
+  line-height: 1.75;
+}
+
+/* Expert content layout */
+.expert-content {
+  padding: clamp(3rem,6vw,5rem) clamp(1.25rem,6vw,4.5rem);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.expert-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+@media(max-width:768px){ .expert-split { grid-template-columns: 1fr; } }
+
+/* Media placeholder */
+.media-placeholder {
+  background: var(--bg);
+  border: 2px dashed rgba(245,166,35,0.2);
+  border-radius: 4px;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.media-placeholder::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 20px,
+    rgba(245,166,35,0.015) 20px,
+    rgba(245,166,35,0.015) 21px
+  );
+}
+
+.media-icon {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(245,166,35,0.06);
+  border: 1px dashed rgba(245,166,35,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  position: relative;
+}
+
+.media-placeholder h3 {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.03em;
+  color: var(--amber);
+}
+
+.media-placeholder p {
+  font-size: 0.85rem;
+  color: var(--muted2);
+  max-width: 260px;
+  line-height: 1.65;
+}
+
+.media-formats {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+}
+
+.upload-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(245,166,35,0.08);
+  border: 1px solid rgba(245,166,35,0.2);
+  color: var(--amber);
+  padding: 0.55rem 1.2rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.06em;
+}
+.upload-chip:hover { background: rgba(245,166,35,0.15); }
+
+/* Expert info side */
+.expert-info-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.expert-name-block h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+}
+
+.expert-name-block h2 span { color: var(--amber); }
+
+.expert-bio {
+  font-size: 0.92rem;
+  color: var(--muted2);
+  line-height: 1.7;
+}
+
+.topics-header {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+
+.topics-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.topic-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.9rem 1rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 0.85rem;
+  color: var(--muted2);
+  transition: border-color 0.2s;
+}
+.topic-row:hover { border-color: rgba(245,166,35,0.2); color: var(--text); }
+
+.topic-n {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--amber);
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+/* Transcript / content area */
+.transcript-section {
+  padding: clamp(3rem,6vw,5rem) clamp(1.25rem,6vw,4.5rem);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.transcript-box {
+  max-width: 760px;
+  margin-top: 2.5rem;
+  border: 2px dashed rgba(245,166,35,0.15);
+  border-radius: 4px;
+  padding: clamp(2rem,5vw,3.5rem);
+  text-align: center;
+}
+
+.transcript-box h3 {
+  font-family: 'Anton', sans-serif;
+  font-size: 2.2rem;
+  color: var(--amber);
+  letter-spacing: 0.03em;
+  margin-bottom: 1rem;
+}
+
+.transcript-box p {
+  font-size: 0.88rem;
+  color: var(--muted2);
+  line-height: 1.65;
+  margin-bottom: 1.5rem;
+}
+
+/* ═══════════════════════════════════════
+   PAGE 3 — EBOOK
+═══════════════════════════════════════ */
+
+.ebook-hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(5rem,10vw,9rem) clamp(1.25rem,6vw,4.5rem);
+  position: relative;
+  overflow: hidden;
+}
+
+.ebook-glow1 {
+  position: absolute;
+  top: -20%; right: -10%;
+  width: 70vw; height: 70vw;
+  background: radial-gradient(circle, rgba(0,229,160,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+.ebook-glow2 {
+  position: absolute;
+  bottom: 0; left: -15%;
+  width: 50vw; height: 50vw;
+  background: radial-gradient(circle, rgba(79,128,255,0.05) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.ebook-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 6vw, 6rem);
+  align-items: center;
+  position: relative;
+}
+@media(max-width:768px){ .ebook-layout { grid-template-columns: 1fr; } }
+
+.ebook-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0,229,160,0.08);
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 2px;
+  padding: 0.4rem 0.9rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 2rem;
+}
+
+.ebook-h1 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3.5rem, 8vw, 7.5rem);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  margin-bottom: 2rem;
+}
+.ebook-h1 em {
+  font-style: normal;
+  -webkit-text-stroke: 1.5px var(--green);
+  color: transparent;
+}
+
+.ebook-hero-desc {
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  color: var(--muted2);
+  line-height: 1.75;
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+}
+
+.hero-cta-group { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+
+.btn-ghost {
+  padding: 0.9rem 1.75rem;
+  background: transparent;
+  color: var(--muted2);
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--green); color: var(--green); }
+
+/* Book 3D Mockup */
+.book-col { display: flex; justify-content: center; align-items: center; }
+
+.book-wrap {
+  perspective: 1000px;
+  width: clamp(180px, 30vw, 280px);
+}
+
+.book-3d {
+  width: 100%;
+  aspect-ratio: 2/3;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(-12deg) rotateX(3deg);
+  transition: transform 0.6s ease;
+  filter: drop-shadow(0 40px 80px rgba(0,0,0,0.7)) drop-shadow(0 0 60px rgba(0,229,160,0.1));
+}
+.book-3d:hover { transform: rotateY(-4deg) rotateX(1deg); }
+
+.book-front {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #071c14 0%, #040f0a 100%);
+  border-radius: 3px 12px 12px 3px;
+  border: 1px solid rgba(0,229,160,0.2);
+  padding: 2rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.book-spine {
+  position: absolute;
+  left: -14px; top: 0; bottom: 0;
+  width: 14px;
+  background: linear-gradient(90deg, #020c07, #071c14);
+  border-radius: 3px 0 0 3px;
+  border-left: 1px solid rgba(0,229,160,0.1);
+  transform: rotateY(90deg);
+  transform-origin: right;
+}
+
+.book-texture {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    -40deg,
+    transparent,
+    transparent 12px,
+    rgba(0,229,160,0.012) 12px,
+    rgba(0,229,160,0.012) 13px
+  );
+  border-radius: inherit;
+}
+
+.book-glow-inner {
+  position: absolute;
+  top: -30%; right: -30%;
+  width: 80%; height: 80%;
+  background: radial-gradient(circle, rgba(0,229,160,0.08), transparent);
+  pointer-events: none;
+}
+
+.book-content-top { position: relative; z-index: 1; }
+.book-content-bottom { position: relative; z-index: 1; }
+
+.book-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+  color: rgba(0,229,160,0.6);
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.book-t {
+  font-family: 'Anton', sans-serif;
+  line-height: 0.9;
+  color: var(--text);
+}
+.book-t .big { font-size: clamp(1.6rem, 4vw, 2.5rem); }
+.book-t .accent { color: var(--green); }
+.book-t .small { font-size: clamp(0.9rem, 2vw, 1.3rem); color: rgba(240,240,245,0.5); }
+
+.book-line {
+  width: 35px; height: 1.5px;
+  background: var(--green);
+  margin: 1rem 0;
+}
+
+.book-author-txt {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  color: rgba(240,240,245,0.3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+/* Stats inline */
+.ebook-stats {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+.ebook-stat strong {
+  display: block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.8rem;
+  color: var(--green);
+  line-height: 1;
+}
+.ebook-stat small {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Chapters */
+.chapters-section {
+  padding: clamp(5rem,10vw,9rem) clamp(1.25rem,6vw,4.5rem);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.chapters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 3.5rem;
+}
+
+.chapter-item {
+  background: var(--bg);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.25s;
+}
+.chapter-item:hover { background: var(--surface2); }
+
+.ch-num {
+  font-family: 'Anton', sans-serif;
+  font-size: 4.5rem;
+  color: rgba(0,229,160,0.07);
+  line-height: 1;
+  position: absolute;
+  top: -0.5rem; right: 1rem;
+}
+
+.ch-icon { font-size: 1.4rem; margin-bottom: 1rem; position: relative; z-index: 1; }
+
+.ch-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 0.75rem;
+  position: relative; z-index: 1;
+}
+
+.ch-desc {
+  font-size: 0.85rem;
+  color: var(--muted2);
+  line-height: 1.65;
+  position: relative; z-index: 1;
+}
+
+/* Pricing */
+.pricing-section {
+  padding: clamp(5rem,10vw,9rem) clamp(1.25rem,6vw,4.5rem);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.pricing-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  align-items: start;
+}
+@media(max-width:768px){ .pricing-layout { grid-template-columns: 1fr; } }
+
+.pricing-card {
+  background: var(--surface);
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.pricing-card-top {
+  height: 3px;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+}
+
+.pricing-card-body { padding: clamp(2rem,4vw,3rem); }
+
+.price-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0,229,160,0.08);
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 2px;
+  padding: 0.3rem 0.8rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 1.75rem;
+}
+
+.price-display {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.price-curr {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.3rem;
+  color: var(--muted2);
+}
+
+.price-amount {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(4.5rem, 10vw, 7rem);
+  line-height: 1;
+  color: var(--green);
+}
+
+.price-old {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.price-meta {
+  font-size: 0.82rem;
+  color: var(--muted2);
+  margin-bottom: 2.5rem;
+}
+
+.features { display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 2.5rem; }
+
+.feature-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  font-size: 0.88rem;
+  color: var(--muted2);
+}
+
+.feature-icon {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: rgba(0,229,160,0.1);
+  border: 1px solid rgba(0,229,160,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  color: var(--green);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.btn-buy {
+  width: 100%;
+  padding: 1.1rem 2rem;
+  background: var(--green);
+  color: #022b1f;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.btn-buy:hover {
+  background: #00ffc0;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 50px rgba(0,229,160,0.3);
+}
+
+.guarantee-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 1.1rem;
+  background: var(--bg);
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: var(--muted2);
+  border: 1px solid var(--border);
+}
+.guarantee-row b { color: var(--text); display: block; margin-bottom: 0.2rem; }
+.guarantee-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+/* Value side */
+.value-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.value-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 1.75rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.value-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.value-card.vc1::before { background: var(--red); }
+.value-card.vc2::before { background: var(--amber); }
+.value-card.vc3::before { background: var(--green); }
+
+.vc-num {
+  font-family: 'Anton', sans-serif;
+  font-size: 2.5rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+.value-card.vc1 .vc-num { color: var(--red); }
+.value-card.vc2 .vc-num { color: var(--amber); }
+.value-card.vc3 .vc-num { color: var(--green); }
+
+.vc-desc { font-size: 0.85rem; color: var(--muted2); line-height: 1.55; }
+
+/* Testimonials */
+.testimonials-section {
+  padding: clamp(5rem,10vw,9rem) clamp(1.25rem,6vw,4.5rem);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.testi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+  margin-top: 3.5rem;
+}
+
+.testi-card {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 2rem;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.testi-card:hover { border-color: rgba(0,229,160,0.2); transform: translateY(-4px); }
+
+.stars {
+  color: var(--amber);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.25rem;
+}
+
+.testi-card blockquote {
+  font-size: 0.9rem;
+  color: var(--muted2);
+  line-height: 1.72;
+  font-style: italic;
+  margin-bottom: 1.5rem;
+}
+
+.testi-author {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.testi-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.testi-name { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+.testi-role { font-size: 0.75rem; color: var(--muted); }
+
+/* ─── GLOBAL RESPONSIVE ─── */
+@media(max-width:768px){
+  .nav-tabs { display: none; }
+  .hamburger { display: flex; }
+  .hero-stats-mini { display: none; }
+  .hero-counter { display: none; }
+  .data-grid { grid-template-columns: 1fr; }
+  .ebook-stats { gap: 1.25rem; }
+}
+
+@media(max-width:480px){
+  .phases-grid { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .chapters-grid { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+}
+
+/* Reveal animation */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reveal { opacity: 0; }
+.reveal.visible { animation: revealUp 0.75s cubic-bezier(0.16,1,0.3,1) forwards; }
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.15s; }
+.d3 { animation-delay: 0.28s; }
+.d4 { animation-delay: 0.42s; }
+.d5 { animation-delay: 0.55s; }
+
+#pricing-anchor { scroll-margin-top: 80px; }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-wordmark" onclick="showPage('home')">
+    <div class="dot"></div> BURNOUT·CORP
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-home" onclick="showPage('home')">Dados & Impacto</button>
+    <button class="nav-tab" id="tab-expert" onclick="showPage('expert')">Voz do Especialista</button>
+    <button class="nav-tab cta-tab" id="tab-ebook" onclick="showPage('ebook')">Adquirir eBook →</button>
+  </div>
+  <button class="hamburger" onclick="toggleMob()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="active" onclick="showPage('home');toggleMob()">Dados & Impacto</button>
+  <button onclick="showPage('expert');toggleMob()">Voz do Especialista</button>
+  <button class="mob-cta" onclick="showPage('ebook');toggleMob()">Adquirir eBook →</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE 1 — HOME
+═══════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-noise"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+
+    <div class="hero-counter">
+      <div class="hero-counter-label">Custo global / ano</div>
+      <div class="hero-counter-num" id="liveCost">R$0</div>
+      <div class="hero-counter-sub">Billhões em produtividade perdida</div>
+    </div>
+
+    <div class="hero-tag reveal d1">Síndrome Reconhecida pela OMS — CID-11</div>
+    <h1 class="reveal d2">
+      O<br>
+      <span class="outline">SILÊNCIO</span><br>
+      QUE CUSTA
+    </h1>
+
+    <div class="hero-divider reveal d3">
+      <div class="hero-divider-line"></div>
+      <div class="hero-divider-text">Burnout corporativo — o colapso invisível que sangra empresas</div>
+      <div class="hero-divider-line"></div>
+    </div>
+
+    <div class="hero-bottom">
+      <p class="hero-desc reveal d4">
+        Burnout não é fraqueza individual — é uma falha sistêmica. Enquanto você lê isso, colaboradores estão perdendo produtividade, saúde e propósito. E sua empresa está pagando um preço silencioso por cada caso ignorado.
+      </p>
+      <div class="hero-stats-mini reveal d5">
+        <div class="hero-stat-mini">
+          <strong>R$300<small style="font-size:0.55em">bi</small></strong>
+          <small>Prejuízo anual no BR</small>
+        </div>
+        <div class="hero-stat-mini">
+          <strong>23%</strong>
+          <small>Em burnout ativo</small>
+        </div>
+        <div class="hero-stat-mini">
+          <strong>-41%</strong>
+          <small>Queda produtividade</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Rolar</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <span>Burnout custa <b>$1 trilhão</b> à economia global por ano</span>
+      <span>•</span>
+      <span><b>1 em cada 4</b> trabalhadores está esgotado</span>
+      <span>•</span>
+      <span>Afastamentos por transtornos mentais cresceram <b>+180%</b> no Brasil</span>
+      <span>•</span>
+      <span>ROI de <b>4:1</b> em programas de saúde mental corporativa</span>
+      <span>•</span>
+      <span>Custo de substituição: <b>150–200%</b> do salário anual</span>
+      <span>•</span>
+      <span>Burnout custa <b>$1 trilhão</b> à economia global por ano</span>
+      <span>•</span>
+      <span><b>1 em cada 4</b> trabalhadores está esgotado</span>
+      <span>•</span>
+      <span>Afastamentos por transtornos mentais cresceram <b>+180%</b> no Brasil</span>
+      <span>•</span>
+      <span>ROI de <b>4:1</b> em programas de saúde mental corporativa</span>
+      <span>•</span>
+      <span>Custo de substituição: <b>150–200%</b> do salário anual</span>
+      <span>•</span>
+    </div>
+  </div>
+
+  <!-- DEFINIÇÃO -->
+  <section class="section def-section">
+    <div class="section-eyebrow">Definição Clínica — CID-11</div>
+    <h2 class="section-h2">O QUE É<br>BURNOUT?</h2>
+    <p class="section-lead">Muito além de "estar cansado". O burnout é uma síndrome de colapso sistêmico — e suas consequências destroem tanto vidas quanto empresas.</p>
+
+    <div class="def-main-card reveal">
+      <p>
+        Burnout é uma <b>síndrome resultante do estresse crônico no ambiente de trabalho</b> que não foi adequadamente gerenciado. Caracterizada por três dimensões centrais: <b>exaustão profunda</b>, <b>distanciamento mental e cinismo em relação ao trabalho</b>, e <b>redução severa da eficácia profissional</b>. Reconhecida oficialmente pela OMS na CID-11, deixou de ser "mimimi" e passou a ser diagnóstico — com consequências legais e trabalhistas reais para as empresas que a negligenciam.
+      </p>
+      <div class="def-meta">
+        <span>Organização Mundial da Saúde</span>
+        <div class="def-meta-dot"></div>
+        <span>CID-11 — Vigente desde 2022</span>
+        <div class="def-meta-dot"></div>
+        <span>Código QD85</span>
+      </div>
+    </div>
+
+    <div class="section-eyebrow" style="margin-top:3.5rem;">As 6 Fases do Esgotamento</div>
+    <div class="phases-grid">
+      <div class="phase-item reveal d1">
+        <div class="phase-num">01</div>
+        <div class="phase-title">Compulsão e Entusiasmo Excessivo</div>
+        <p class="phase-desc">O colaborador se entrega além dos limites. Assume responsabilidades extras. A adrenalina mascara a exaustão crescente — parece dedicação, mas é o início do colapso.</p>
+        <div class="phase-severity">
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot"></div>
+          <div class="phase-severity-dot"></div>
+          <div class="phase-severity-dot"></div>
+          <div class="phase-severity-dot"></div>
+        </div>
+      </div>
+      <div class="phase-item reveal d2">
+        <div class="phase-num">02</div>
+        <div class="phase-title">Estagnação e Frustração</div>
+        <p class="phase-desc">As expectativas não se cumprem. O trabalho invade a vida pessoal. Surgem os primeiros sinais de irritabilidade, insônia pontual e insatisfação crescente.</p>
+        <div class="phase-severity">
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot"></div>
+          <div class="phase-severity-dot"></div>
+          <div class="phase-severity-dot"></div>
+        </div>
+      </div>
+      <div class="phase-item reveal d3">
+        <div class="phase-num">03</div>
+        <div class="phase-title">Isolamento e Distanciamento</div>
+        <p class="phase-desc">O colaborador questiona o valor do que faz. Conflitos aumentam. Há afastamento dos colegas. Dores físicas recorrentes, dificuldade de concentração e irritabilidade crônica.</p>
+        <div class="phase-severity">
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot"></div>
+          <div class="phase-severity-dot"></div>
+        </div>
+      </div>
+      <div class="phase-item reveal d1">
+        <div class="phase-num">04</div>
+        <div class="phase-title">Apatia Total e Despersonalização</div>
+        <p class="phase-desc">Estado de indiferença completa. O colaborador faz o mínimo, evita interações, desenvolve desumanização nas relações. Produtividade despenca abruptamente.</p>
+        <div class="phase-severity">
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot"></div>
+        </div>
+      </div>
+      <div class="phase-item reveal d2">
+        <div class="phase-num">05</div>
+        <div class="phase-title">Colapso Psicofísico</div>
+        <p class="phase-desc">Depressão severa, ansiedade debilitante, doenças cardíacas. Afastamento inevitável. Ponto crítico — sem intervenção especializada, o retorno se torna incerto.</p>
+        <div class="phase-severity">
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill"></div>
+          <div class="phase-severity-dot fill" style="background:var(--red)"></div>
+        </div>
+      </div>
+      <div class="phase-item reveal d3">
+        <div class="phase-num">06</div>
+        <div class="phase-title">Síndrome Instalada — Diagnóstico</div>
+        <p class="phase-desc">Diagnóstico formal. Tratamento médico prolongado. Afastamento que pode durar meses ou anos. A empresa arca com custos legais, reposição e danos à cultura organizacional.</p>
+        <div class="phase-severity">
+          <div class="phase-severity-dot fill" style="background:var(--red);width:8px;height:8px;border-radius:2px"></div>
+          <div class="phase-severity-dot fill" style="background:var(--red);width:8px;height:8px;border-radius:2px"></div>
+          <div class="phase-severity-dot fill" style="background:var(--red);width:8px;height:8px;border-radius:2px"></div>
+          <div class="phase-severity-dot fill" style="background:var(--red);width:8px;height:8px;border-radius:2px"></div>
+          <div class="phase-severity-dot fill" style="background:var(--red);width:8px;height:8px;border-radius:2px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DADOS -->
+  <section class="section data-section">
+    <div class="section-eyebrow">Pesquisa & Dados Globais</div>
+    <h2 class="section-h2">NÚMEROS<br>QUE ASSUSTAM</h2>
+    <p class="section-lead">Os dados são inequívocos. O burnout atingiu níveis epidêmicos — e a maioria das organizações ainda subestima o tamanho real do problema.</p>
+
+    <div class="data-grid">
+
+      <!-- Bar: Setores -->
+      <div class="chart-card reveal">
+        <div class="chart-eyebrow">Setores mais afetados</div>
+        <div class="chart-title">Burnout por Área Profissional</div>
+        <div class="bar-list">
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Saúde & Enfermagem</span><span class="bar-val">67%</span></div>
+            <div class="bar-track"><div class="bar-fill r" data-w="67"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Tecnologia & TI</span><span class="bar-val">58%</span></div>
+            <div class="bar-track"><div class="bar-fill r" data-w="58"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Finanças & Bancos</span><span class="bar-val">54%</span></div>
+            <div class="bar-track"><div class="bar-fill a" data-w="54"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Educação</span><span class="bar-val">51%</span></div>
+            <div class="bar-track"><div class="bar-fill a" data-w="51"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Varejo & Serviços</span><span class="bar-val">43%</span></div>
+            <div class="bar-track"><div class="bar-fill g" data-w="43"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">RH & Gestão de Pessoas</span><span class="bar-val">39%</span></div>
+            <div class="bar-track"><div class="bar-fill g" data-w="39"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar: Sintomas -->
+      <div class="chart-card reveal d2">
+        <div class="chart-eyebrow">O que os colaboradores sentem</div>
+        <div class="chart-title">Sintomas Mais Relatados</div>
+        <div class="bar-list">
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Exaustão emocional profunda</span><span class="bar-val">82%</span></div>
+            <div class="bar-track"><div class="bar-fill r" data-w="82"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Dificuldade de concentração</span><span class="bar-val">74%</span></div>
+            <div class="bar-track"><div class="bar-fill r" data-w="74"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Insônia crônica</span><span class="bar-val">68%</span></div>
+            <div class="bar-track"><div class="bar-fill a" data-w="68"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Ansiedade elevada</span><span class="bar-val">63%</span></div>
+            <div class="bar-track"><div class="bar-fill a" data-w="63"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Dores físicas recorrentes</span><span class="bar-val">55%</span></div>
+            <div class="bar-track"><div class="bar-fill g" data-w="55"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">Pensamentos de abandono</span><span class="bar-val">48%</span></div>
+            <div class="bar-track"><div class="bar-fill g" data-w="48"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donut: Causas -->
+      <div class="chart-card reveal">
+        <div class="chart-eyebrow">Origem dos casos de burnout</div>
+        <div class="chart-title">O Que Provoca o Colapso?</div>
+        <div class="donut-container">
+          <svg width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0">
+            <circle cx="75" cy="75" r="56" fill="none" stroke="var(--surface2)" stroke-width="20"/>
+            <circle cx="75" cy="75" r="56" fill="none" stroke="var(--red)" stroke-width="20"
+              stroke-dasharray="133.8 218.0" stroke-dashoffset="0" transform="rotate(-90 75 75)"/>
+            <circle cx="75" cy="75" r="56" fill="none" stroke="var(--amber)" stroke-width="20"
+              stroke-dasharray="95.1 256.7" stroke-dashoffset="-133.8" transform="rotate(-90 75 75)"/>
+            <circle cx="75" cy="75" r="56" fill="none" stroke="var(--blue)" stroke-width="20"
+              stroke-dasharray="66.9 285.0" stroke-dashoffset="-228.9" transform="rotate(-90 75 75)"/>
+            <circle cx="75" cy="75" r="56" fill="none" stroke="var(--green)" stroke-width="20"
+              stroke-dasharray="56.3 295.5" stroke-dashoffset="-295.8" transform="rotate(-90 75 75)"/>
+            <text x="75" y="71" text-anchor="middle" fill="var(--text)" font-family="Anton,sans-serif" font-size="18">100</text>
+            <text x="75" y="85" text-anchor="middle" fill="var(--muted)" font-family="IBM Plex Mono,monospace" font-size="8">por cento</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-row"><div class="legend-swatch" style="background:var(--red)"></div>Sobrecarga de trabalho — 38%</div>
+            <div class="legend-row"><div class="legend-swatch" style="background:var(--amber)"></div>Liderança tóxica — 27%</div>
+            <div class="legend-row"><div class="legend-swatch" style="background:var(--blue)"></div>Falta de reconhecimento — 19%</div>
+            <div class="legend-row"><div class="legend-swatch" style="background:var(--green)"></div>Outros fatores — 16%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line chart: crescimento -->
+      <div class="chart-card reveal d2">
+        <div class="chart-eyebrow">Gallup Global Workplace Report</div>
+        <div class="chart-title">Crescimento do Burnout 2019–2025</div>
+        <div class="spark-wrap">
+          <svg viewBox="0 0 300 160" style="width:100%;height:100%;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e83838" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#e83838" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <line x1="40" y1="10" x2="40" y2="130" stroke="var(--border2)" stroke-width="1"/>
+            <line x1="40" y1="130" x2="295" y2="130" stroke="var(--border2)" stroke-width="1"/>
+            <line x1="40" y1="95" x2="295" y2="95" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            <line x1="40" y1="60" x2="295" y2="60" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            <line x1="40" y1="25" x2="295" y2="25" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            <text x="36" y="133" text-anchor="end" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">0%</text>
+            <text x="36" y="98" text-anchor="end" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">25%</text>
+            <text x="36" y="63" text-anchor="end" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">50%</text>
+            <text x="36" y="28" text-anchor="end" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">75%</text>
+            <path d="M60,99 L102,79 L144,65 L186,56 L228,50 L275,38 L275,130 L60,130 Z" fill="url(#lg)"/>
+            <path d="M60,99 L102,79 L144,65 L186,56 L228,50 L275,38"
+              fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="60" cy="99" r="4" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>
+            <circle cx="102" cy="79" r="4" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>
+            <circle cx="144" cy="65" r="4" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>
+            <circle cx="186" cy="56" r="4" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>
+            <circle cx="228" cy="50" r="4" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>
+            <circle cx="275" cy="38" r="4" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>
+            <text x="60" y="92" text-anchor="middle" fill="var(--text)" font-size="8" font-family="Anton,sans-serif">28%</text>
+            <text x="275" y="31" text-anchor="middle" fill="var(--red)" font-size="8" font-family="Anton,sans-serif">72%</text>
+            <text x="60" y="143" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">2019</text>
+            <text x="102" y="143" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">2020</text>
+            <text x="144" y="143" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">2021</text>
+            <text x="186" y="143" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">2022</text>
+            <text x="228" y="143" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">2023</text>
+            <text x="275" y="143" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="IBM Plex Mono,monospace">2025</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" style="margin-top:2rem;">
+      <div class="kpi-card r reveal d1">
+        <div class="kpi-num">1 em 4</div>
+        <p class="kpi-desc">Trabalhadores apresenta sintomas graves de burnout em empresas sem política ativa de bem-estar.</p>
+        <div class="kpi-source">Gallup Global 2024</div>
+      </div>
+      <div class="kpi-card a reveal d2">
+        <div class="kpi-num">+180%</div>
+        <p class="kpi-desc">De aumento nos afastamentos por transtornos mentais no Brasil entre 2019 e 2024.</p>
+        <div class="kpi-source">INSS / DataSUS 2024</div>
+      </div>
+      <div class="kpi-card b reveal d3">
+        <div class="kpi-num">63%</div>
+        <p class="kpi-desc">Das empresas afirmam que o burnout está impactando diretamente a retenção de talentos.</p>
+        <div class="kpi-source">Deloitte Insights 2024</div>
+      </div>
+      <div class="kpi-card g reveal d4">
+        <div class="kpi-num">ROI 4:1</div>
+        <p class="kpi-desc">Cada R$1 investido em saúde mental corporativa retorna R$4 em produtividade e redução de custos.</p>
+        <div class="kpi-source">McKinsey Health Institute</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTO -->
+  <section class="section cost-section">
+    <div class="section-eyebrow">Impacto Financeiro e Humano</div>
+    <h2 class="section-h2">QUEM PAGA<br>ESSA CONTA?</h2>
+    <p class="section-lead">O burnout cobra um preço duplo e simultâneo: destrói a saúde do colaborador e sangra o caixa da empresa. Nenhum lado sai intacto.</p>
+
+    <div class="cost-grid">
+      <div class="cost-panel company reveal d1">
+        <div class="cost-header">
+          <div>
+            <div class="cost-panel-title">Para a Empresa</div>
+            <div class="cost-panel-sub">Custo Organizacional Direto</div>
+          </div>
+          <div class="cost-icon">🏢</div>
+        </div>
+        <div class="cost-body">
+          <div class="cost-row">
+            <span class="cost-row-label">Absenteísmo e licenças médicas</span>
+            <span class="cost-row-val">R$18.000 / ano por colaborador</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Custo de substituição (turnover)</span>
+            <span class="cost-row-val">150–200% do salário anual</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Queda de produtividade</span>
+            <span class="cost-row-val">−41% de output efetivo</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Erros, retrabalho e qualidade</span>
+            <span class="cost-row-val">+60% de frequência</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Passivo trabalhista (NR-1)</span>
+            <span class="cost-row-val">R$45.000 médio por processo</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Destruição da cultura organizacional</span>
+            <span class="cost-row-val">Imensurável</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cost-panel worker reveal d2">
+        <div class="cost-header">
+          <div>
+            <div class="cost-panel-title">Para o Colaborador</div>
+            <div class="cost-panel-sub">Custo Humano Real</div>
+          </div>
+          <div class="cost-icon">🧍</div>
+        </div>
+        <div class="cost-body">
+          <div class="cost-row">
+            <span class="cost-row-label">Perda de renda por afastamento</span>
+            <span class="cost-row-val">70–100% do salário</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Gastos com tratamento médico</span>
+            <span class="cost-row-val">R$800–3.000 por mês</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Tempo médio de recuperação</span>
+            <span class="cost-row-val">6 meses a 2 anos</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Risco cardíaco aumentado</span>
+            <span class="cost-row-val">+48% de incidência</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Dano aos relacionamentos</span>
+            <span class="cost-row-val">79% dos casos relatam</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Progressão de carreira comprometida</span>
+            <span class="cost-row-val">Irreversível em muitos casos</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="who-block reveal">
+      <div class="who-badge">OMS / WHO 2022</div>
+      <div>
+        <p class="who-text">
+          "O burnout custa à economia global mais de 1 trilhão de dólares por ano em perda de produtividade. Organizações que investem em saúde mental dos colaboradores obtêm retorno de R$4 para cada R$1 investido — além de redução de turnover, afastamentos e processos trabalhistas."
+        </p>
+        <div class="who-cite">Organização Mundial da Saúde — Relatório Global de Saúde Mental no Trabalho, 2022</div>
+      </div>
+    </div>
+
+    <div class="cta-banner reveal">
+      <div class="cta-banner-text">
+        <h3>Pronto para mudar esse cenário?</h3>
+        <p>O eBook corporativo que transforma como o RH e líderes lidam com esgotamento — com métodos inovadores e aplicáveis imediatamente.</p>
+      </div>
+      <button class="btn-primary" onclick="showPage('ebook')">Ver o eBook →</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="f-logo">BURNOUT · CORP</div>
+    <p>Dados: OMS · Gallup Global Workplace Report · Deloitte Insights · McKinsey Health Institute · INSS</p>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE 2 — EXPERT
+═══════════════════════════════════ -->
+<div id="page-expert" class="page">
+
+  <section class="expert-hero">
+    <div class="expert-glow"></div>
+    <h1>LUIZ<br><em>LOMBA</em></h1>
+  </section>
+
+  <div class="expert-content">
+    <div class="section-eyebrow">Entrevista & Depoimento</div>
+    <div class="expert-split">
+
+      <!-- Media placeholder -->
+      <div class="media-placeholder">
+        <div class="media-icon">🎙</div>
+        <h3>Áudio / Vídeo</h3>
+        <p>Insira aqui o arquivo de mídia — entrevista em vídeo, podcast, depoimento em áudio ou embed externo.</p>
+        <div class="upload-chip">⊕ Inserir Mídia</div>
+        <div class="media-formats">MP4 · MP3 · YouTube · Spotify · Vimeo</div>
+      </div>
+
+      <!-- Info -->
+      <div class="expert-info-side">
+        <div class="expert-name-block">
+          <div class="section-eyebrow">Especialista Convidado</div>
+          <h2>LUIZ<br><span>LOMBA</span></h2>
+        </div>
+
+        <!-- Bio vazia — preencher manualmente -->
+        <p class="expert-bio"></p>
+
+        <div>
+          <div class="topics-header">Tópicos abordados na entrevista</div>
+          <div class="topics-list">
+            <!-- Tópicos serão preenchidos manualmente -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transcrição -->
+  <div class="transcript-section">
+    <div class="section-eyebrow">Transcrição</div>
+    <div class="transcript-box">
+      <div style="font-size:2.5rem;margin-bottom:1rem;">📄</div>
+      <h3>Transcrição da Entrevista</h3>
+      <!-- Conteúdo será inserido manualmente -->
+    </div>
+  </div>
+
+  <footer>
+    <div class="f-logo">BURNOUT · CORP</div>
+    <p>© 2025 BurnoutCorp. Todos os direitos reservados.</p>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE 3 — EBOOK
+═══════════════════════════════════ -->
+<div id="page-ebook" class="page">
+
+  <!-- HERO -->
+  <section class="ebook-hero">
+    <div class="ebook-glow1"></div>
+    <div class="ebook-glow2"></div>
+
+    <div class="ebook-layout">
+      <div class="ebook-text-col">
+        <div class="ebook-badge">✦ Guia Definitivo — RH & Liderança Corporativa</div>
+        <h1 class="ebook-h1 reveal d1">
+          O MÉTODO<br>QUE <em>ELIMINA</em><br>O BURNOUT<br>NA RAIZ
+        </h1>
+        <p class="ebook-hero-desc reveal d2">
+          Chega de tratar sintoma. Este eBook entrega o sistema completo que empresas referência usam para transformar cultura, reter talentos e recuperar produtividade — com estratégias inovadoras que o RH consegue implementar na semana que vem.
+        </p>
+        <div class="hero-cta-group reveal d3">
+          <button class="btn-primary" onclick="document.getElementById('pricing-anchor').scrollIntoView({behavior:'smooth'})">
+            Quero o eBook — R$197
+          </button>
+          <button class="btn-ghost" onclick="document.getElementById('ch-section').scrollIntoView({behavior:'smooth'})">
+            Ver conteúdo ↓
+          </button>
+        </div>
+        <div class="ebook-stats reveal d4">
+          <div class="ebook-stat">
+            <strong>12</strong>
+            <small>Capítulos práticos</small>
+          </div>
+          <div class="ebook-stat">
+            <strong>-68%</strong>
+            <small>Afastamentos reportados</small>
+          </div>
+          <div class="ebook-stat">
+            <strong>4:1</strong>
+            <small>ROI médio comprovado</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Book mockup -->
+      <div class="book-col reveal d2">
+        <div class="book-wrap">
+          <div class="book-3d">
+            <div class="book-spine"></div>
+            <div class="book-front">
+              <div class="book-texture"></div>
+              <div class="book-glow-inner"></div>
+              <div class="book-content-top">
+                <div class="book-label">eBook Corporativo</div>
+                <div class="book-t">
+                  <div class="small">ZERO</div>
+                  <div class="big accent">BURNOUT</div>
+                  <div class="small">CORP</div>
+                </div>
+              </div>
+              <div class="book-content-bottom">
+                <div class="book-line"></div>
+                <div class="book-author-txt">Gestão de Bem-Estar<br>para Líderes & RH<br><br>Estratégias que Funcionam</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE verde -->
+  <div class="marquee-strip" style="border-color:rgba(0,229,160,0.08);background:rgba(0,229,160,0.03);">
+    <div class="marquee-track" style="animation-duration:20s;">
+      <span style="color:var(--green)">✦ Diagnóstico organizacional</span>
+      <span>·</span>
+      <span style="color:var(--muted2)">Métricas de bem-estar que convencem a diretoria</span>
+      <span>·</span>
+      <span style="color:var(--green)">✦ Liderança regenerativa</span>
+      <span>·</span>
+      <span style="color:var(--muted2)">Políticas de desconexão digital</span>
+      <span>·</span>
+      <span style="color:var(--green)">✦ Programas de recuperação ativa</span>
+      <span>·</span>
+      <span style="color:var(--muted2)">Reconhecimento que vai além do salário</span>
+      <span>·</span>
+      <span style="color:var(--green)">✦ Diagnóstico organizacional</span>
+      <span>·</span>
+      <span style="color:var(--muted2)">Métricas de bem-estar que convencem a diretoria</span>
+      <span>·</span>
+      <span style="color:var(--green)">✦ Liderança regenerativa</span>
+      <span>·</span>
+      <span style="color:var(--muted2)">Políticas de desconexão digital</span>
+      <span>·</span>
+      <span style="color:var(--green)">✦ Programas de recuperação ativa</span>
+      <span>·</span>
+      <span style="color:var(--muted2)">Reconhecimento que vai além do salário</span>
+      <span>·</span>
+    </div>
+  </div>
+
+  <!-- CAPÍTULOS -->
+  <section class="chapters-section" id="ch-section">
+    <div class="section-eyebrow" style="color:var(--green)">Conteúdo do eBook</div>
+    <h2 class="section-h2">O QUE VOCÊ<br>VAI APRENDER</h2>
+    <p class="section-lead">9 capítulos práticos, metodologias validadas por pesquisas globais, templates prontos e ferramentas que você começa a aplicar no dia seguinte à leitura.</p>
+
+    <div class="chapters-grid">
+      <div class="chapter-item reveal d1">
+        <div class="ch-num">1</div>
+        <div class="ch-icon">🧠</div>
+        <div class="ch-title">Diagnóstico Organizacional</div>
+        <p class="ch-desc">Framework de mapeamento para identificar focos de burnout antes que se tornem crises. Ferramentas de avaliação rápida com métricas claras para líderes e RH.</p>
+      </div>
+      <div class="chapter-item reveal d2">
+        <div class="ch-num">2</div>
+        <div class="ch-icon">📊</div>
+        <div class="ch-title">Métricas de Bem-Estar</div>
+        <p class="ch-desc">Como criar um painel de indicadores que a diretoria entende e aprova. KPIs que mostram ROI real e constroem o business case para investir em saúde mental.</p>
+      </div>
+      <div class="chapter-item reveal d3">
+        <div class="ch-num">3</div>
+        <div class="ch-icon">⚖️</div>
+        <div class="ch-title">Redesenho de Carga de Trabalho</div>
+        <p class="ch-desc">Metodologia de redistribuição inteligente. Como usar automação e design organizacional para reduzir pressão sem sacrificar resultados nem aumentar custos.</p>
+      </div>
+      <div class="chapter-item reveal d1">
+        <div class="ch-num">4</div>
+        <div class="ch-icon">🎯</div>
+        <div class="ch-title">Liderança Regenerativa</div>
+        <p class="ch-desc">Formação de líderes que identificam sinais precoces e agem preventivamente. O papel da empatia estrutural e da segurança psicológica na gestão moderna.</p>
+      </div>
+      <div class="chapter-item reveal d2">
+        <div class="ch-num">5</div>
+        <div class="ch-icon">🔄</div>
+        <div class="ch-title">Recuperação Ativa e Retorno</div>
+        <p class="ch-desc">Protocolos de retorno gradual que funcionam. Como criar ambientes de reintegração sem estigma, mantendo o colaborador produtivo e confiante na volta.</p>
+      </div>
+      <div class="chapter-item reveal d3">
+        <div class="ch-num">6</div>
+        <div class="ch-icon">📵</div>
+        <div class="ch-title">Políticas de Desconexão Digital</div>
+        <p class="ch-desc">Implementação prática do direito ao descanso. Como criar fronteiras saudáveis entre trabalho e vida pessoal sem impactar resultados — inclusive em times remotos.</p>
+      </div>
+      <div class="chapter-item reveal d1">
+        <div class="ch-num">7</div>
+        <div class="ch-icon">🤝</div>
+        <div class="ch-title">Redes de Suporte Peer-to-Peer</div>
+        <p class="ch-desc">Programas de apoio entre pares que reduzem isolamento e aumentam engajamento orgânico. Como estruturar sem tornar artificial ou forçado.</p>
+      </div>
+      <div class="chapter-item reveal d2">
+        <div class="ch-num">8</div>
+        <div class="ch-icon">🌱</div>
+        <div class="ch-title">Reconhecimento e Propósito</div>
+        <p class="ch-desc">Sistemas de reconhecimento que vão além do salário. Como conectar colaboradores ao propósito real da empresa de forma genuína — sem gibi corporativo.</p>
+      </div>
+      <div class="chapter-item reveal d3">
+        <div class="ch-num">9</div>
+        <div class="ch-icon">📱</div>
+        <div class="ch-title">Tecnologia a Favor da Saúde</div>
+        <p class="ch-desc">Apps, plataformas e ferramentas digitais que suportam bem-estar sem criar mais sobrecarga. Como implementar e medir resultados reais em 90 dias.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="pricing-anchor">
+    <div class="section-eyebrow" style="color:var(--green)">Investimento</div>
+    <h2 class="section-h2">TRANSFORME<br>SUA EMPRESA<br>HOJE</h2>
+    <p class="section-lead">Um investimento que se paga na primeira semana de implementação. Sem teoria vazia — só o que funciona em ambientes corporativos reais.</p>
+
+    <div class="pricing-layout">
+      <div class="pricing-card reveal d1">
+        <div class="pricing-card-top"></div>
+        <div class="pricing-card-body">
+          <div class="price-chip">✦ Oferta de Lançamento</div>
+          <div class="price-display">
+            <span class="price-curr">R$</span>
+            <span class="price-amount">197</span>
+            <span class="price-old">R$497</span>
+          </div>
+          <p class="price-meta">Pagamento único · Acesso vitalício · Atualizações inclusas</p>
+
+          <div class="features">
+            <div class="feature-row"><div class="feature-icon">✓</div> eBook completo com 9 capítulos — PDF + ePub</div>
+            <div class="feature-row"><div class="feature-icon">✓</div> Planilhas de diagnóstico e KPIs editáveis</div>
+            <div class="feature-row"><div class="feature-icon">✓</div> Templates de políticas de bem-estar prontos para uso</div>
+            <div class="feature-row"><div class="feature-icon">✓</div> Checklist de implementação em 90 dias</div>
+            <div class="feature-row"><div class="feature-icon">✓</div> Scripts de conversas difíceis para líderes</div>
+            <div class="feature-row"><div class="feature-icon">✓</div> Acesso à comunidade privada de RH</div>
+            <div class="feature-row"><div class="feature-icon">✓</div> Atualizações gratuitas por 2 anos</div>
+          </div>
+
+          <button class="btn-buy">⬇ Quero o eBook Agora — R$197</button>
+
+          <div class="guarantee-row">
+            <div class="guarantee-icon">🛡</div>
+            <div>
+              <b>Garantia incondicional de 30 dias</b>
+              Se não gerar resultado visível na sua empresa, devolvemos 100% do investimento. Sem perguntas.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Value cards -->
+      <div class="value-side">
+        <div class="value-card vc1 reveal d2">
+          <div class="vc-num">6×</div>
+          <p class="vc-desc">Custar mais substituir um colaborador em burnout do que investir em prevenção desde o início. O eBook mostra como calcular e apresentar esse ROI para a diretoria.</p>
+        </div>
+        <div class="value-card vc2 reveal d3">
+          <div class="vc-num">-68%</div>
+          <p class="vc-desc">Redução média de afastamentos reportada por empresas que implementaram os métodos deste eBook nos primeiros 6 meses de aplicação consistente.</p>
+        </div>
+        <div class="value-card vc3 reveal d4">
+          <div class="vc-num">90 dias</div>
+          <p class="vc-desc">É o tempo que o checklist incluso no eBook leva para entregar resultados mensuráveis — mudanças reais na cultura, no engajamento e na produtividade das equipes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+    <div class="section-eyebrow" style="color:var(--green)">Resultados Reais</div>
+    <h2 class="section-h2">EMPRESAS QUE<br>TRANSFORMARAM</h2>
+
+    <div class="testi-grid">
+      <div class="testi-card reveal d1">
+        <div class="stars">★★★★★</div>
+        <blockquote>"Reduzimos em 68% os afastamentos por burnout em 6 meses. O ROI foi imediato — o eBook se pagou na primeira semana de implementação. Recomendo para qualquer empresa com mais de 50 colaboradores."</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar">MC</div>
+          <div>
+            <div class="testi-name">Mariana C.</div>
+            <div class="testi-role">Diretora de RH — Fintech · 800 colaboradores</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal d2">
+        <div class="stars">★★★★★</div>
+        <blockquote>"Finalmente um conteúdo que fala a língua do gestor. Sem jargão vazio — metodologias que realmente funcionam no mundo real das empresas, com evidências e passo a passo claro."</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar">RS</div>
+          <div>
+            <div class="testi-name">Rafael S.</div>
+            <div class="testi-role">CEO — Consultoria de Transformação Digital</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal d3">
+        <div class="stars">★★★★★</div>
+        <blockquote>"Nosso eNPS subiu 34 pontos e o turnover caiu pela metade em um ano. Os templates de política e o diagnóstico foram os maiores diferenciais para convencer nossa diretoria a agir."</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar">PL</div>
+          <div>
+            <div class="testi-name">Paula L.</div>
+            <div class="testi-role">CHRO — Indústria · 2.000+ colaboradores</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="f-logo">BURNOUT · CORP</div>
+    <p>© 2025 BurnoutCorp. Todos os direitos reservados.</p>
+  </footer>
+</div>
+
+<script>
+// ─── Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+function animRing(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); }
+animRing();
+if('ontouchstart' in window){ cursor.style.display='none'; ring.style.display='none'; }
+
+// ─── Nav
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  ['home','expert','ebook'].forEach(n=>{
+    const t=document.getElementById('tab-'+n);
+    if(t) t.classList.toggle('active', n===id);
+  });
+  window.scrollTo(0,0);
+  if(id==='home') setTimeout(animateBars,400);
+  initReveal();
+}
+
+function toggleMob(){
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+// ─── Bar animation
+function animateBars(){
+  document.querySelectorAll('.bar-fill').forEach(b=>{
+    b.style.width=(b.getAttribute('data-w')||0)+'%';
+  });
+}
+window.addEventListener('load',()=>{ animateBars(); initReveal(); });
+
+// ─── Reveal on scroll
+function initReveal(){
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{ threshold:0.12 });
+  document.querySelectorAll('.reveal').forEach(el=>{ obs.observe(el); });
+}
+
+// ─── Live cost counter
+(function(){
+  const el=document.getElementById('liveCost');
+  if(!el) return;
+  let val=0;
+  const target=1000;
+  const step=()=>{ val=Math.min(val+Math.ceil((target-val)/18),target); el.textContent='US$'+val+'bi'; if(val<target) requestAnimationFrame(step); };
+  setTimeout(step,800);
+})();
+
+// Close mobile nav on outside click
+document.addEventListener('click',e=>{
+  const mob=document.getElementById('mobileNav');
+  const ham=document.querySelector('.hamburger');
+  if(mob.classList.contains('open')&&!mob.contains(e.target)&&!ham.contains(e.target)) mob.classList.remove('open');
+});
+</script>
+</body>
+</html>
